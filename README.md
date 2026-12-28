@@ -49,6 +49,19 @@ make package THEOS_PACKAGE_SCHEME=roothide FINALPACKAGE=1
 
 该 workflow 只构建 rootless 版本，适用于 iOS 15+ 的 rootless 越狱环境；如果设备是 rootful 越狱，需要另行调整 `Architecture` 和 Theos 构建方案。
 
+### iDroid 安装后不生效
+
+1. 在 Android 桌面长按 iDroid 图标，打开 iDroid 的设置。在「Sileo 与 rootless 环境」开启后，还要单独打开「启用插件注入」。
+2. 在 Sileo 的「已安装」中确认有兼容的注入器（例如 ElleKit）。Sileo 显示 No Unlocked NC 已安装，并不代表插件已加载到 SpringBoard。
+3. 停止并重新启动 iDroid 内的 iOS 系统，不要只退出 Sileo。解锁后从 iOS 画面顶部左侧或中间下拉测试；顶部右侧打开的是控制中心，不在拦截范围内。
+
+如果重启后仍无效，在客体终端（如已装的 NewTerm）运行 `cat /var/mobile/Library/NoUnlockedNC.log`。也可以在可用的 iOS 系统日志中搜索 `[NoUnlockedNC]`；iDroid 一般诊断包不一定包含这些行。日志不记录通知内容，SpringBoard 每次启动时会清空上一轮的插件日志。
+
+- `loaded in SpringBoard`：若时间对应本次启动，说明插件已加载，随后会列出启动时找到的手势入口和锁屏接口。若本地文件和系统日志都没有本次启动的记录，先核对注入器或日志是否可用。
+- `lock=... decision=...`：现有入口被调用。`unknown` 表示读不到锁屏状态；`block` 表示插件拒绝了该入口；`original` 表示交回系统处理。同一入口的相同锁屏状态和决策只记录一次。
+
+反馈时请附上这些日志行，以及 iDroid 应用版本、iOS 版本和注入器版本。
+
 ## 行为说明
 
 - 已解锁：屏幕顶部下拉不会打开通知中心。
