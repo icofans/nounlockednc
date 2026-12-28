@@ -58,12 +58,20 @@ jobs:
       - name: Create APT repository
         run: |
           sudo apt-get update
-          sudo apt-get install --yes dpkg-dev
+          sudo apt-get install --yes apt-utils dpkg-dev
           mkdir -p public/pool/main
           cp "$RUNNER_TEMP"/debian/*.deb public/pool/main/
           cd public
           dpkg-scanpackages --multiversion pool /dev/null > Packages
           gzip --no-name --best --stdout Packages > Packages.gz
+          apt-ftparchive \
+            -o APT::FTPArchive::Release::Origin="NoUnlockedNC" \
+            -o APT::FTPArchive::Release::Label="NoUnlockedNC" \
+            -o APT::FTPArchive::Release::Suite="stable" \
+            -o APT::FTPArchive::Release::Codename="NoUnlockedNC" \
+            -o APT::FTPArchive::Release::Architectures="iphoneos-arm64" \
+            -o APT::FTPArchive::Release::Components="main" \
+            release . > Release
           touch .nojekyll
           cat > index.html <<'EOF'
           <!doctype html>
