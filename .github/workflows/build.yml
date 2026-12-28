@@ -80,7 +80,7 @@ jobs:
             <title>NoUnlockedNC APT Repository</title>
             <h1>NoUnlockedNC APT Repository</h1>
             <p>Add this source URL in Sileo:</p>
-            <code>https://icofans.github.io/NoUnlockedNC/</code>
+          <code>https://icofans.github.io/nounlockednc/</code>
           </html>
           EOF
 

@@ -42,7 +42,7 @@ make package THEOS_PACKAGE_SCHEME=roothide FINALPACKAGE=1
 3. 在 Sileo 的软件源页面添加：
 
    ```text
-   https://icofans.github.io/NoUnlockedNC/
+   https://icofans.github.io/nounlockednc/
    ```
 
 仓库是未签名的个人 APT 源；Sileo 若显示来源未签名提示，需要确认信任后继续。也可以从 Actions 运行记录的 `Artifacts` 下载 `NoUnlockedNC-rootless`。
