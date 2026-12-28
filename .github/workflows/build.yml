@@ -1,0 +1,33 @@
+name: Build NoUnlockedNC
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-rootless:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Theos
+        uses: waruhachi/theos-action@v2.6.6
+        with:
+          theos-src: theos/theos
+          theos-branch: master
+          sdks-src: theos/sdks
+          sdks-branch: master
+
+      - name: Build rootless package
+        run: make clean package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+
+      - name: Upload Debian package
+        uses: actions/upload-artifact@v4
+        with:
+          name: NoUnlockedNC-rootless
+          path: packages/*.deb
+          if-no-files-found: error

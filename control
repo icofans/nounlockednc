@@ -1,0 +1,9 @@
+Package: com.jiaqiang.nounlockednc
+Name: No Unlocked NC
+Version: 0.1.0
+Architecture: iphoneos-arm64
+Depends: firmware (>= 15.0)
+Description: Disable opening Notification Center with a top-edge swipe while the device is unlocked.
+Maintainer: jiaqiang
+Author: jiaqiang
+Section: Tweaks
