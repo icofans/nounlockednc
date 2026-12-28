@@ -2,6 +2,8 @@ name: Build NoUnlockedNC
 
 on:
   push:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -22,6 +24,10 @@ jobs:
           sdks-src: theos/sdks
           sdks-branch: master
 
+      - name: Set package version
+        run: |
+          perl -pi -e 's/^Version:.*/Version: 0.1.$ENV{GITHUB_RUN_NUMBER}/' control
+
       - name: Build rootless package
         run: make clean package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
 
@@ -31,3 +37,50 @@ jobs:
           name: NoUnlockedNC-rootless
           path: packages/*.deb
           if-no-files-found: error
+
+  publish-apt-repository:
+    needs: build-rootless
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download Debian package
+        uses: actions/download-artifact@v4
+        with:
+          name: NoUnlockedNC-rootless
+          path: ${{ runner.temp }}/debian
+
+      - name: Create APT repository
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes dpkg-dev
+          mkdir -p public/pool/main
+          cp "$RUNNER_TEMP"/debian/*.deb public/pool/main/
+          cd public
+          dpkg-scanpackages --multiversion pool /dev/null > Packages
+          gzip --no-name --best --stdout Packages > Packages.gz
+          touch .nojekyll
+          cat > index.html <<'EOF'
+          <!doctype html>
+          <html lang="en">
+            <meta charset="utf-8">
+            <title>NoUnlockedNC APT Repository</title>
+            <h1>NoUnlockedNC APT Repository</h1>
+            <p>Add this source URL in Sileo:</p>
+            <code>https://icofans.github.io/NoUnlockedNC/</code>
+          </html>
+          EOF
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy APT repository
+        id: deployment
+        uses: actions/deploy-pages@v4

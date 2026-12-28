@@ -33,7 +33,19 @@ make package THEOS_PACKAGE_SCHEME=roothide FINALPACKAGE=1
 
 ## GitHub Actions 构建
 
-将 `NoUnlockedNC` 目录作为一个 GitHub 仓库的根目录上传后，`.github/workflows/build.yml` 会在每次 push 或手动运行时使用 macOS runner 构建 rootless `.deb`。构建完成后，在仓库的 `Actions` → `Build NoUnlockedNC` → 对应运行记录 → `Artifacts` 下载 `NoUnlockedNC-rootless`。
+`.github/workflows/build.yml` 会在 `main` 分支 push 或手动运行时构建 rootless `.deb`，并同时上传 Actions Artifact、生成 APT 索引和部署到 GitHub Pages。在线仓库使用递增版本号 `0.1.<GitHub Actions 运行号>`。
+
+### 首次启用在线源
+
+1. 在 GitHub 仓库 `Settings` → `Pages` → `Build and deployment` → `Source` 中选择 `GitHub Actions`。
+2. 推送到 `main` 或在 `Actions` 页面手动运行 `Build NoUnlockedNC`，等待 `publish-apt-repository` 成功。
+3. 在 Sileo 的软件源页面添加：
+
+   ```text
+   https://icofans.github.io/NoUnlockedNC/
+   ```
+
+仓库是未签名的个人 APT 源；Sileo 若显示来源未签名提示，需要确认信任后继续。也可以从 Actions 运行记录的 `Artifacts` 下载 `NoUnlockedNC-rootless`。
 
 该 workflow 只构建 rootless 版本，适用于 iOS 15+ 的 rootless 越狱环境；如果设备是 rootful 越狱，需要另行调整 `Architecture` 和 Theos 构建方案。
 
